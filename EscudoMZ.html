@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EscudoMZ — Proteção Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #00c853;
+    --verde-dark: #007c32;
+    --vermelho: #ff1744;
+    --fundo: #080f0a;
+    --fundo2: #0d1a10;
+    --card: #111c14;
+    --borda: #1e3323;
+    --texto: #e8f5e9;
+    --texto2: #7cb87f;
+    --amarelo: #ffd600;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--fundo);
+    color: var(--texto);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── ECRÃ DE LOGIN ── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: radial-gradient(ellipse at top, #0a2010 0%, var(--fundo) 70%);
+    position: relative;
+  }
+
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(var(--borda) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--borda) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .logo-wrap {
+    text-align: center;
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .logo-icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--verde), var(--verde-dark));
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 16px;
+    box-shadow: 0 0 40px rgba(0,200,83,0.4);
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 30px rgba(0,200,83,0.3); }
+    50% { box-shadow: 0 0 60px rgba(0,200,83,0.6); }
+  }
+
+  .logo-nome {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: var(--verde);
+  }
+
+  .logo-tag {
+    font-size: 12px;
+    color: var(--texto2);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .login-card {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 20px;
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 380px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .login-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: var(--texto);
+  }
+
+  .campo {
+    margin-bottom: 16px;
+  }
+
+  .campo label {
+    display: block;
+    font-size: 12px;
+    color: var(--texto2);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .campo input {
+    width: 100%;
+    background: var(--fundo2);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--texto);
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .campo input:focus {
+    border-color: var(--verde);
+  }
+
+  .btn-principal {
+    width: 100%;
+    background: linear-gradient(135deg, var(--verde), var(--verde-dark));
+    color: #000;
+    font-family: 'Sora', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .btn-principal:active {
+    transform: scale(0.97);
+  }
+
+  .btn-principal:hover {
+    box-shadow: 0 4px 20px rgba(0,200,83,0.4);
+  }
+
+  .erro-msg {
+    color: var(--vermelho);
+    font-size: 13px;
+    margin-top: 12px;
+    text-align: center;
+    display: none;
+  }
+
+  .registar-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--texto2);
+  }
+
+  .registar-link span {
+    color: var(--verde);
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  /* ── ECRÃ PRINCIPAL ── */
+  #app-screen {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+  }
+
+  .topbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--borda);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .topbar-logo {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--verde);
+  }
+
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--texto2);
+  }
+
+  .avatar {
+    width: 34px; height: 34px;
+    background: var(--verde-dark);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--verde);
+  }
+
+  .conteudo {
+    padding: 24px 20px;
+    flex: 1;
+  }
+
+  /* STATUS CARD */
+  .status-card {
+    background: linear-gradient(135deg, #0a2a10, #051508);
+    border: 1px solid var(--verde-dark);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .status-icon {
+    width: 60px; height: 60px;
+    background: rgba(0,200,83,0.15);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+    flex-shrink: 0;
+  }
+
+  .status-info h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--verde);
+  }
+
+  .status-info p {
+    font-size: 13px;
+    color: var(--texto2);
+    margin-top: 4px;
+  }
+
+  .toggle-wrap {
+    margin-left: auto;
+  }
+
+  .toggle {
+    width: 52px; height: 28px;
+    background: var(--verde);
+    border-radius: 14px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+    border: none;
+    outline: none;
+  }
+
+  .toggle.off { background: #333; }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 22px; height: 22px;
+    background: #fff;
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: transform 0.3s;
+  }
+
+  .toggle:not(.off)::after {
+    transform: translateX(24px);
+  }
+
+  /* SECÇÕES */
+  .secao-titulo {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texto2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  /* ANALISAR FOTOS */
+  .foto-card {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+
+  .btn-analisar {
+    width: 100%;
+    background: var(--fundo2);
+    border: 2px dashed var(--borda);
+    border-radius: 12px;
+    padding: 20px;
+    color: var(--texto2);
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .btn-analisar:hover {
+    border-color: var(--verde);
+    color: var(--verde);
+  }
+
+  input[type="file"] { display: none; }
+
+  /* RESULTADO */
+  .resultado {
+    display: none;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+
+  .resultado.seguro {
+    background: rgba(0,200,83,0.1);
+    border: 1px solid var(--verde-dark);
+  }
+
+  .resultado.perigo {
+    background: rgba(255,23,68,0.1);
+    border: 1px solid #ff1744;
+  }
+
+  .resultado-titulo {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  .resultado.seguro .resultado-titulo { color: var(--verde); }
+  .resultado.perigo .resultado-titulo { color: var(--vermelho); }
+
+  .resultado p { font-size: 13px; color: var(--texto2); }
+
+  .btn-deletar {
+    width: 100%;
+    background: var(--vermelho);
+    color: #fff;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    margin-top: 12px;
+    display: none;
+  }
+
+  /* ESTATÍSTICAS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--verde);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--texto2);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* BLOQUEIO DE SITES */
+  .bloqueio-card {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+
+  .site-bloqueado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--borda);
+  }
+
+  .site-bloqueado:last-child { border-bottom: none; }
+
+  .site-nome {
+    font-size: 14px;
+    color: var(--texto2);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .tag-bloqueado {
+    background: rgba(255,23,68,0.15);
+    color: var(--vermelho);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  /* LOADING */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 20px;
+    color: var(--texto2);
+    font-size: 14px;
+  }
+
+  .spinner {
+    width: 32px; height: 32px;
+    border: 3px solid var(--borda);
+    border-top-color: var(--verde);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 12px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* REGISTO */
+  #registo-screen {
+    display: none;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: radial-gradient(ellipse at top, #0a2010 0%, var(--fundo) 70%);
+    position: relative;
+  }
+
+  /* NAVBAR INFERIOR */
+  .navbar {
+    background: var(--card);
+    border-top: 1px solid var(--borda);
+    display: flex;
+    position: sticky; bottom: 0;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 8px;
+    cursor: pointer;
+    color: var(--texto2);
+    font-size: 10px;
+    gap: 4px;
+    transition: color 0.2s;
+    border: none;
+    background: none;
+    font-family: 'Sora', sans-serif;
+  }
+
+  .nav-item.ativo { color: var(--verde); }
+  .nav-item span:first-child { font-size: 22px; }
+
+  /* TABS */
+  .tab { display: none; }
+  .tab.ativa { display: block; }
+
+  /* AVISO VPN */
+  .aviso-vpn {
+    background: rgba(255,214,0,0.08);
+    border: 1px solid rgba(255,214,0,0.3);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--amarelo);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ ECRÃ DE LOGIN ══ -->
+<div id="login-screen">
+  <div class="grid-bg"></div>
+  <div class="logo-wrap">
+    <div class="logo-icon">🛡️</div>
+    <div class="logo-nome">EscudoMZ</div>
+    <div class="logo-tag">Proteção Digital · Moçambique</div>
+  </div>
+
+  <div class="login-card">
+    <h2>Entrar na conta</h2>
+
+    <div class="campo">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="seu@email.com">
+    </div>
+
+    <div class="campo">
+      <label>Senha</label>
+      <input type="password" id="login-senha" placeholder="••••••••">
+    </div>
+
+    <button class="btn-principal" onclick="fazerLogin()">Entrar</button>
+    <div class="erro-msg" id="erro-login">Email ou senha incorretos</div>
+
+    <div class="registar-link">
+      Não tem conta? <span onclick="mostrarRegisto()">Criar conta grátis</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ECRÃ DE REGISTO ══ -->
+<div id="registo-screen">
+  <div class="grid-bg"></div>
+  <div style="width:100%;max-width:380px;position:relative;z-index:1;">
+    <div class="logo-wrap">
+      <div class="logo-icon">🛡️</div>
+      <div class="logo-nome">EscudoMZ</div>
+    </div>
+
+    <div class="login-card">
+      <h2>Criar conta</h2>
+
+      <div class="campo">
+        <label>Nome completo</label>
+        <input type="text" id="reg-nome" placeholder="Seu nome">
+      </div>
+      <div class="campo">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="seu@email.com">
+      </div>
+      <div class="campo">
+        <label>Senha</label>
+        <input type="password" id="reg-senha" placeholder="Mínimo 6 caracteres">
+      </div>
+
+      <button class="btn-principal" onclick="fazerRegisto()">Criar conta</button>
+      <div class="registar-link" style="margin-top:16px">
+        Já tem conta? <span onclick="mostrarLogin()">Entrar</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ECRÃ DE ALERTA BÍBLICO ══ -->
+<div id="alerta-screen" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at top,#1a1000,#0a0a0f);flex-direction:column;">
+  <div style="position:fixed;width:300px;height:300px;background:#c9a84c;border-radius:50%;filter:blur(80px);opacity:0.08;top:-100px;left:-100px;pointer-events:none;"></div>
+
+  <div style="background:#16161f;border:1px solid #2a2a3a;border-radius:24px;padding:36px 28px;max-width:420px;width:100%;position:relative;z-index:1;animation:entrar 0.5s ease-out;">
+
+    <div style="text-align:center;font-family:'Cinzel',serif;font-size:13px;color:#c9a84c;letter-spacing:3px;margin-bottom:20px;opacity:0.7;">🛡️ ESCUDOMZ</div>
+
+    <div id="alerta-principal">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="width:80px;height:80px;background:linear-gradient(135deg,#3a2000,#5a3500);border:2px solid #c9a84c;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 16px;box-shadow:0 0 30px rgba(201,168,76,0.3);">⚠️</div>
+        <div style="font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:#c9a84c;margin-bottom:6px;">Momento de Pausa</div>
+        <div style="font-size:13px;color:#9090a0;">O EscudoMZ detectou um site impróprio</div>
+      </div>
+
+      <div style="background:rgba(231,76,60,0.1);border:1px solid rgba(231,76,60,0.3);border-radius:10px;padding:12px 16px;margin:16px 0;display:flex;align-items:center;gap:12px;">
+        <span style="font-size:20px;">🚫</span>
+        <div>
+          <div style="font-size:10px;color:#e74c3c;letter-spacing:2px;text-transform:uppercase;margin-bottom:2px;">Site detectado</div>
+          <div style="font-size:14px;color:#f0ece0;font-family:monospace;" id="alerta-url">site-improprio.com</div>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#1a1500,#251d00);border:1px solid rgba(201,168,76,0.3);border-radius:14px;padding:20px;margin:16px 0;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:-10px;left:10px;font-family:'Cinzel',serif;font-size:80px;color:#c9a84c;opacity:0.1;line-height:1;">"</div>
+        <div style="font-size:15px;color:#f0d080;line-height:1.7;font-style:italic;margin-bottom:12px;position:relative;z-index:1;" id="alerta-versiculo-texto">"Fugi da imoralidade sexual. Todos os outros pecados são fora do corpo, mas quem peca sexualmente peca contra o próprio corpo."</div>
+        <div style="font-family:'Cinzel',serif;font-size:12px;color:#c9a84c;text-align:right;" id="alerta-versiculo-ref">— 1 Coríntios 6:18</div>
+        <button onclick="proximoVersiculoAlerta()" style="background:none;border:none;color:#9090a0;font-size:12px;cursor:pointer;text-decoration:underline;display:block;margin:8px auto 0;font-family:'Lato',sans-serif;">↻ Ver outro versículo</button>
+      </div>
+
+      <div style="text-align:center;margin:16px 0;font-size:12px;color:#9090a0;">
+        <span style="font-size:24px;font-weight:700;color:#c9a84c;font-family:'Cinzel',serif;display:block;margin-bottom:4px;" id="alerta-contador">0</span>
+        tentativas registadas este mês
+      </div>
+
+      <button onclick="alertaVoltar()" style="width:100%;background:linear-gradient(135deg,#2ecc71,#27ae60);color:#000;font-family:'Sora',sans-serif;font-size:16px;font-weight:700;border:none;border-radius:12px;padding:16px;cursor:pointer;margin-bottom:12px;">✅ Sim, vou voltar atrás</button>
+      <button onclick="alertaConfirmar()" style="width:100%;background:transparent;color:#9090a0;font-family:'Sora',sans-serif;font-size:13px;border:1px solid #2a2a3a;border-radius:12px;padding:12px;cursor:pointer;">Continuar mesmo assim...</button>
+    </div>
+
+    <div id="alerta-confirmacao" style="display:none;text-align:center;">
+      <div style="width:70px;height:70px;background:linear-gradient(135deg,#3a2000,#5a3500);border:2px solid #c9a84c;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 16px;">🙏</div>
+      <div style="font-family:'Cinzel',serif;font-size:20px;color:#c9a84c;margin-bottom:16px;">Tens a certeza?</div>
+      <div style="background:rgba(231,76,60,0.1);border:1px solid rgba(231,76,60,0.3);border-radius:12px;padding:16px;margin-bottom:16px;font-size:14px;color:#9090a0;line-height:1.7;">
+        Esta escolha será <strong style="color:#e74c3c;">registada</strong>.<br><br>
+        <em style="color:#f0d080;">"Posso fazer todas as coisas pelo que me fortalece."</em><br>
+        <span style="font-size:11px;">— Filipenses 4:13</span>
+      </div>
+      <button onclick="alertaVoltar()" style="width:100%;background:#2ecc71;color:#000;font-family:'Sora',sans-serif;font-size:15px;font-weight:700;border:none;border-radius:12px;padding:14px;cursor:pointer;margin-bottom:10px;">🙌 Não, vou proteger-me</button>
+      <button onclick="alertaFechar()" style="width:100%;background:transparent;color:#e74c3c;font-family:'Sora',sans-serif;font-size:13px;border:1px solid rgba(231,76,60,0.4);border-radius:12px;padding:12px;cursor:pointer;">Continuar para o site</button>
+    </div>
+
+    <div id="alerta-vitoria" style="display:none;text-align:center;">
+      <div style="font-size:60px;margin-bottom:16px;">🏆</div>
+      <div style="font-family:'Cinzel',serif;font-size:20px;color:#2ecc71;margin-bottom:12px;">Boa escolha!</div>
+      <p style="color:#9090a0;font-size:14px;line-height:1.7;margin-bottom:20px;">
+        Resististe à tentação. Cada vitória constrói um carácter forte.<br><br>
+        <em style="color:#f0d080;">"Bem-aventurado o homem que suporta a tentação, porque receberá a coroa da vida."</em><br>
+        <span style="font-size:12px;color:#c9a84c;">— Tiago 1:12</span>
+      </p>
+      <button onclick="alertaFechar()" style="width:100%;background:linear-gradient(135deg,#2ecc71,#27ae60);color:#000;font-family:'Sora',sans-serif;font-size:15px;font-weight:700;border:none;border-radius:12px;padding:14px;cursor:pointer;">Fechar e continuar o meu dia 💪</button>
+    </div>
+
+    <div style="margin-top:20px;padding:12px;background:rgba(201,168,76,0.05);border:1px solid rgba(201,168,76,0.15);border-radius:10px;font-size:12px;color:#9090a0;text-align:center;">
+      Protegido por <strong style="color:#c9a84c;">EscudoMZ</strong> · Moçambique 🇲🇿
+    </div>
+  </div>
+</div>
+
+<!-- ══ ECRÃ PRINCIPAL ══ -->
+<div id="app-screen">
+
+  <div class="topbar">
+    <div class="topbar-logo">🛡️ EscudoMZ</div>
+    <div class="user-info">
+      <span id="user-nome-display">Utilizador</span>
+      <div class="avatar" id="user-avatar">U</div>
+    </div>
+  </div>
+
+  <div class="conteudo">
+
+    <!-- TAB: INÍCIO -->
+    <div class="tab ativa" id="tab-inicio">
+
+      <div class="status-card">
+        <div class="status-icon">🛡️</div>
+        <div class="status-info">
+          <h3 id="status-texto">Proteção Activa</h3>
+          <p id="status-sub">O EscudoMZ está a protegê-lo</p>
+        </div>
+        <div class="toggle-wrap">
+          <button class="toggle" id="toggle-btn" onclick="alternarProtecao()"></button>
+        </div>
+      </div>
+
+      <div class="secao-titulo">Estatísticas</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-analisadas">0</div>
+          <div class="stat-label">Fotos analisadas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-bloqueadas">0</div>
+          <div class="stat-label">Conteúdos bloqueados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-sites">12</div>
+          <div class="stat-label">Sites bloqueados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-dias">1</div>
+          <div class="stat-label">Dias protegido</div>
+        </div>
+      </div>
+
+      <div class="aviso-vpn">
+        <span>⚠️</span>
+        <span>Para bloquear sites no Chrome e Phoenix, active a VPN do EscudoMZ nas definições do seu Android.</span>
+      </div>
+
+      <div class="secao-titulo">Testar Alerta Bíblico</div>
+      <button onclick="mostrarAlerta('site-improprio.com')" style="width:100%;background:linear-gradient(135deg,#1a1500,#251d00);border:1px solid rgba(201,168,76,0.3);border-radius:14px;padding:16px;color:#c9a84c;font-family:'Sora',sans-serif;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:24px;display:flex;align-items:center;justify-content:center;gap:10px;">
+        🙏 Ver como funciona o Alerta Bíblico
+      </button>
+
+    </div>
+
+    <!-- TAB: ANALISAR FOTOS -->
+    <div class="tab" id="tab-fotos">
+
+      <div class="secao-titulo">Analisar Fotos</div>
+
+      <div class="foto-card">
+        <label for="input-foto" class="btn-analisar">
+          📷 Escolher foto para analisar
+        </label>
+        <input type="file" id="input-foto" accept="image/*" onchange="analisarFoto(this)">
+
+        <div class="loading" id="loading-foto">
+          <div class="spinner"></div>
+          A analisar com Inteligência Artificial...
+        </div>
+
+        <div id="preview-wrap" style="display:none;margin-bottom:12px;">
+          <img id="preview-img" style="width:100%;border-radius:10px;max-height:200px;object-fit:cover;">
+        </div>
+
+        <div class="resultado" id="resultado-box">
+          <div class="resultado-titulo" id="resultado-titulo"></div>
+          <p id="resultado-desc"></p>
+        </div>
+
+        <button class="btn-deletar" id="btn-deletar" onclick="deletarFoto()">
+          🗑️ Remover esta foto
+        </button>
+      </div>
+
+    </div>
+
+    <!-- TAB: SITES BLOQUEADOS -->
+    <div class="tab" id="tab-sites">
+
+      <div class="secao-titulo">Sites Bloqueados</div>
+
+      <div class="bloqueio-card">
+        <div class="site-bloqueado">
+          <span class="site-nome">pornhub.com</span>
+          <span class="tag-bloqueado">BLOQUEADO</span>
+        </div>
+        <div class="site-bloqueado">
+          <span class="site-nome">xvideos.com</span>
+          <span class="tag-bloqueado">BLOQUEADO</span>
+        </div>
+        <div class="site-bloqueado">
+          <span class="site-nome">xnxx.com</span>
+          <span class="tag-bloqueado">BLOQUEADO</span>
+        </div>
+        <div class="site-bloqueado">
+          <span class="site-nome">redtube.com</span>
+          <span class="tag-bloqueado">BLOQUEADO</span>
+        </div>
+        <div class="site-bloqueado">
+          <span class="site-nome">youporn.com</span>
+          <span class="tag-bloqueado">BLOQUEADO</span>
+        </div>
+        <div class="site-bloqueado">
+          <span class="site-nome">+ 7 outros sites</span>
+          <span class="tag-bloqueado">BLOQUEADO</span>
+        </div>
+      </div>
+
+      <div class="aviso-vpn">
+        <span>ℹ️</span>
+        <span>O bloqueio total de sites requer activação da VPN nas definições do Android. Esta funcionalidade estará disponível na versão completa do app.</span>
+      </div>
+
+    </div>
+
+    <!-- TAB: CONTA -->
+    <div class="tab" id="tab-conta">
+
+      <div class="secao-titulo">Minha Conta</div>
+
+      <div class="login-card" style="margin-bottom:20px;">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
+          <div class="avatar" id="conta-avatar" style="width:52px;height:52px;font-size:22px;">U</div>
+          <div>
+            <div style="font-weight:700;font-size:16px;" id="conta-nome">Utilizador</div>
+            <div style="font-size:13px;color:var(--texto2);" id="conta-email">email@exemplo.com</div>
+          </div>
+        </div>
+
+        <!-- PLANO ACTUAL -->
+        <div id="plano-display" style="background:rgba(0,200,83,0.1);border:1px solid var(--verde-dark);border-radius:10px;padding:14px;margin-bottom:16px;">
+          <div style="font-size:12px;color:var(--texto2);margin-bottom:4px;">PLANO ACTUAL</div>
+          <div style="font-weight:700;color:var(--verde);" id="plano-nome-display">✅ Gratuito</div>
+          <div style="font-size:12px;color:var(--texto2);margin-top:4px;" id="plano-desc-display">50 análises/mês</div>
+        </div>
+
+        <!-- UPGRADE PRO -->
+        <div id="secao-upgrade">
+          <div style="font-size:13px;font-weight:700;color:var(--amarelo);margin-bottom:12px;">🚀 Upgrade para PRO — 100 MT/mês</div>
+
+          <div style="background:var(--fundo2);border:1px solid var(--borda);border-radius:10px;padding:14px;margin-bottom:12px;font-size:13px;color:var(--texto2);line-height:1.8;">
+            ✅ Análises ilimitadas de fotos<br>
+            ✅ Relatórios mensais<br>
+            ✅ Suporte prioritário<br>
+            ✅ Acesso a novas funcionalidades
+          </div>
+
+          <!-- MPESA -->
+          <div style="background:#0a1f12;border:1px solid #1a4a25;border-radius:12px;padding:16px;margin-bottom:10px;">
+            <div style="font-size:12px;color:var(--texto2);margin-bottom:8px;letter-spacing:1px;">PAGAR VIA M-PESA</div>
+            <div style="font-size:15px;font-weight:700;color:var(--verde);font-family:'Space Mono',monospace;margin-bottom:8px;">📱 84 XXX XXXX</div>
+            <div style="font-size:12px;color:var(--texto2);">Valor: <strong style="color:var(--texto)">100 MT</strong> · Referência: <strong style="color:var(--texto)" id="ref-mpesa">MZ0000</strong></div>
+          </div>
+
+          <!-- EMOLA -->
+          <div style="background:#0a1020;border:1px solid #1a2a40;border-radius:12px;padding:16px;margin-bottom:16px;">
+            <div style="font-size:12px;color:var(--texto2);margin-bottom:8px;letter-spacing:1px;">PAGAR VIA E-MOLA</div>
+            <div style="font-size:15px;font-weight:700;color:#4fc3f7;font-family:'Space Mono',monospace;margin-bottom:8px;">📱 86 XXX XXXX</div>
+            <div style="font-size:12px;color:var(--texto2);">Valor: <strong style="color:var(--texto)">100 MT</strong> · Referência: <strong style="color:var(--texto)" id="ref-emola">MZ0000</strong></div>
+          </div>
+
+          <div style="font-size:12px;color:var(--texto2);margin-bottom:16px;text-align:center;">
+            Após o pagamento, insira o código de confirmação abaixo
+          </div>
+
+          <div class="campo">
+            <label>Código de confirmação M-Pesa/e-Mola</label>
+            <input type="text" id="codigo-pagamento" placeholder="Ex: MPE123456789" style="text-transform:uppercase;">
+          </div>
+
+          <button class="btn-principal" onclick="confirmarPagamento()">
+            Confirmar Pagamento
+          </button>
+
+          <div id="msg-pagamento" style="display:none;margin-top:12px;text-align:center;font-size:13px;"></div>
+        </div>
+
+        <div id="secao-pro" style="display:none;background:rgba(0,200,83,0.08);border:1px solid var(--verde-dark);border-radius:10px;padding:14px;margin-bottom:16px;">
+          <div style="font-size:13px;font-weight:700;color:var(--verde);margin-bottom:6px;">🎉 Plano PRO Activo!</div>
+          <div style="font-size:12px;color:var(--texto2);">Obrigado por apoiar o EscudoMZ. Análises ilimitadas activadas!</div>
+        </div>
+
+        <button class="btn-principal" style="background:#1a2a1e;color:var(--vermelho);border:1px solid #3a0a0a;margin-top:8px;" onclick="sair()">
+          Sair da conta
+        </button>
+      </div>
+
+    </div>
+
+  </div><!-- fim conteudo -->
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <button class="nav-item ativo" id="nav-inicio" onclick="mudarTab('inicio')">
+      <span>🏠</span><span>Início</span>
+    </button>
+    <button class="nav-item" id="nav-fotos" onclick="mudarTab('fotos')">
+      <span>📷</span><span>Fotos</span>
+    </button>
+    <button class="nav-item" id="nav-sites" onclick="mudarTab('sites')">
+      <span>🚫</span><span>Sites</span>
+    </button>
+    <button class="nav-item" id="nav-conta" onclick="mudarTab('conta')">
+      <span>👤</span><span>Conta</span>
+    </button>
+  </nav>
+
+</div><!-- fim app-screen -->
+
+<script>
+  // ── DADOS LOCAIS (simulação) ──
+  let utilizadores = JSON.parse(localStorage.getItem('escudomz_users') || '[]');
+  let sessao = JSON.parse(localStorage.getItem('escudomz_sessao') || 'null');
+  let stats = JSON.parse(localStorage.getItem('escudomz_stats') || '{"analisadas":0,"bloqueadas":0,"dias":1}');
+  let protecaoAtiva = localStorage.getItem('escudomz_protecao') !== 'false';
+
+  // ── INICIALIZAR ──
+  window.onload = function() {
+    if (sessao) {
+      mostrarApp();
+    }
+  };
+
+  // ── LOGIN ──
+  function fazerLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const senha = document.getElementById('login-senha').value;
+    const erro = document.getElementById('erro-login');
+
+    if (!email || !senha) {
+      erro.style.display = 'block';
+      erro.textContent = 'Preencha todos os campos';
+      return;
+    }
+
+    const user = utilizadores.find(u => u.email === email && u.senha === senha);
+    if (!user) {
+      // criar conta automaticamente se não existir (demo)
+      const novoUser = { nome: email.split('@')[0], email, senha };
+      utilizadores.push(novoUser);
+      localStorage.setItem('escudomz_users', JSON.stringify(utilizadores));
+      sessao = novoUser;
+    } else {
+      sessao = user;
+    }
+
+    localStorage.setItem('escudomz_sessao', JSON.stringify(sessao));
+    erro.style.display = 'none';
+    mostrarApp();
+  }
+
+  // ── REGISTO ──
+  function fazerRegisto() {
+    const nome = document.getElementById('reg-nome').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const senha = document.getElementById('reg-senha').value;
+
+    if (!nome || !email || !senha) return;
+    if (senha.length < 6) { alert('Senha deve ter pelo menos 6 caracteres'); return; }
+
+    const novoUser = { nome, email, senha };
+    utilizadores.push(novoUser);
+    localStorage.setItem('escudomz_users', JSON.stringify(utilizadores));
+    sessao = novoUser;
+    localStorage.setItem('escudomz_sessao', JSON.stringify(sessao));
+    mostrarApp();
+  }
+
+  function mostrarRegisto() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('registo-screen').style.display = 'flex';
+  }
+
+  function mostrarLogin() {
+    document.getElementById('registo-screen').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+  }
+
+  function mostrarApp() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('registo-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'flex';
+
+    const inicial = sessao.nome.charAt(0).toUpperCase();
+    document.getElementById('user-nome-display').textContent = sessao.nome;
+    document.getElementById('user-avatar').textContent = inicial;
+    document.getElementById('conta-avatar').textContent = inicial;
+    document.getElementById('conta-nome').textContent = sessao.nome;
+    document.getElementById('conta-email').textContent = sessao.email;
+
+    atualizarStats();
+    atualizarToggle();
+    verificarPlano();
+  }
+
+  function sair() {
+    localStorage.removeItem('escudomz_sessao');
+    sessao = null;
+    document.getElementById('app-screen').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+  }
+
+  // ── TABS ──
+  function mudarTab(nome) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('ativa'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('ativo'));
+    document.getElementById('tab-' + nome).classList.add('ativa');
+    document.getElementById('nav-' + nome).classList.add('ativo');
+  }
+
+  // ── PROTEÇÃO ──
+  function alternarProtecao() {
+    protecaoAtiva = !protecaoAtiva;
+    localStorage.setItem('escudomz_protecao', protecaoAtiva);
+    atualizarToggle();
+  }
+
+  function atualizarToggle() {
+    const btn = document.getElementById('toggle-btn');
+    const txt = document.getElementById('status-texto');
+    const sub = document.getElementById('status-sub');
+    if (protecaoAtiva) {
+      btn.classList.remove('off');
+      txt.textContent = 'Proteção Activa';
+      txt.style.color = 'var(--verde)';
+      sub.textContent = 'O EscudoMZ está a protegê-lo';
+    } else {
+      btn.classList.add('off');
+      txt.textContent = 'Proteção Inactiva';
+      txt.style.color = 'var(--vermelho)';
+      sub.textContent = 'Active a proteção para ficar seguro';
+    }
+  }
+
+  // ── ANALISAR FOTO (usando Sightengine) ──
+  async function analisarFoto(input) {
+    if (!input.files || !input.files[0]) return;
+
+    const file = input.files[0];
+    const loading = document.getElementById('loading-foto');
+    const resultado = document.getElementById('resultado-box');
+    const btnDeletar = document.getElementById('btn-deletar');
+    const previewWrap = document.getElementById('preview-wrap');
+    const previewImg = document.getElementById('preview-img');
+
+    // mostrar preview
+    previewWrap.style.display = 'block';
+    previewImg.src = URL.createObjectURL(file);
+
+    resultado.style.display = 'none';
+    btnDeletar.style.display = 'none';
+    loading.style.display = 'block';
+
+    try {
+      // Usar Sightengine API
+      const formData = new FormData();
+      formData.append('media', file);
+      formData.append('models', 'nudity-2.0');
+      formData.append('api_user', '112718231');
+      formData.append('api_secret', 'tdLbiKpZf8E943t7YwGmzhABXtk8Laki');
+
+      const resposta = await fetch('https://api.sightengine.com/1.0/check.json', {
+        method: 'POST',
+        body: formData
+      });
+
+      const dados = await resposta.json();
+      loading.style.display = 'none';
+
+      // avaliar resultado
+      const nudez = dados.nudity;
+      let impróprio = false;
+
+      if (nudez) {
+        const pontuacao = (nudez.sexual_activity || 0) + (nudez.sexual_display || 0) + (nudez.erotica || 0);
+        impróprio = pontuacao > 0.5;
+      }
+
+      resultado.style.display = 'block';
+
+      if (impróprio) {
+        resultado.className = 'resultado perigo';
+        document.getElementById('resultado-titulo').textContent = '⚠️ Conteúdo impróprio detectado!';
+        document.getElementById('resultado-desc').textContent = 'Esta imagem contém conteúdo adulto. Recomendamos remover.';
+        btnDeletar.style.display = 'block';
+
+        stats.bloqueadas++;
+      } else {
+        resultado.className = 'resultado seguro';
+        document.getElementById('resultado-titulo').textContent = '✅ Imagem segura';
+        document.getElementById('resultado-desc').textContent = 'Nenhum conteúdo impróprio detectado nesta imagem.';
+      }
+
+      stats.analisadas++;
+      localStorage.setItem('escudomz_stats', JSON.stringify(stats));
+      atualizarStats();
+
+    } catch (err) {
+      loading.style.display = 'none';
+      resultado.style.display = 'block';
+      resultado.className = 'resultado';
+      resultado.style.background = 'rgba(255,214,0,0.08)';
+      resultado.style.border = '1px solid rgba(255,214,0,0.3)';
+      document.getElementById('resultado-titulo').style.color = 'var(--amarelo)';
+      document.getElementById('resultado-titulo').textContent = '⚠️ Sem conexão à internet';
+      document.getElementById('resultado-desc').textContent = 'Verifique a sua conexão e tente novamente.';
+    }
+  }
+
+  function deletarFoto() {
+    document.getElementById('preview-wrap').style.display = 'none';
+    document.getElementById('resultado-box').style.display = 'none';
+    document.getElementById('btn-deletar').style.display = 'none';
+    document.getElementById('input-foto').value = '';
+    alert('✅ Foto removida com sucesso!');
+  }
+
+  // ── VERSÍCULOS BÍBLICOS ──
+  const versiculosAlerta = [
+    { texto: "Fugi da imoralidade sexual. Todos os outros pecados são fora do corpo, mas quem peca sexualmente peca contra o próprio corpo.", ref: "1 Coríntios 6:18" },
+    { texto: "Acima de tudo, guarda o teu coração, pois dele procedem as fontes da vida.", ref: "Provérbios 4:23" },
+    { texto: "Não vos conformeis com este século, mas transformai-vos pela renovação da vossa mente.", ref: "Romanos 12:2" },
+    { texto: "Bem-aventurados os puros de coração, porque eles verão a Deus.", ref: "Mateus 5:8" },
+    { texto: "Não há tentação que vos tenha surpreendido além do que é humano; Deus é fiel e não permitirá que sejais tentados além do que podeis suportar.", ref: "1 Coríntios 10:13" },
+    { texto: "Como guardará o jovem puro o seu caminho? Observando-o segundo a tua palavra.", ref: "Salmos 119:9" },
+    { texto: "Fugi também das paixões da juventude; segui a justiça, a fé, o amor, a paz.", ref: "2 Timóteo 2:22" },
+    { texto: "Não sabeis que o vosso corpo é templo do Espírito Santo que habita em vós?", ref: "1 Coríntios 6:19" },
+    { texto: "Tudo posso naquele que me fortalece.", ref: "Filipenses 4:13" },
+    { texto: "Sede sóbrios e vigilantes. O diabo anda em derredor, como leão que ruge, procurando alguém para devorar.", ref: "1 Pedro 5:8" }
+  ];
+
+  let versiculoAlertaActual = 0;
+  let contadorAlerta = parseInt(localStorage.getItem('escudomz_tentativas') || '0');
+
+  function mostrarAlerta(url) {
+    document.getElementById('alerta-screen').style.display = 'flex';
+    document.getElementById('app-screen').style.display = 'none';
+    document.getElementById('alerta-url').textContent = url || 'site-improprio.com';
+    document.getElementById('alerta-principal').style.display = 'block';
+    document.getElementById('alerta-confirmacao').style.display = 'none';
+    document.getElementById('alerta-vitoria').style.display = 'none';
+    versiculoAlertaActual = Math.floor(Math.random() * versiculosAlerta.length);
+    actualizarVersiculoAlerta();
+    contadorAlerta++;
+    localStorage.setItem('escudomz_tentativas', contadorAlerta);
+    document.getElementById('alerta-contador').textContent = contadorAlerta;
+  }
+
+  function actualizarVersiculoAlerta() {
+    const v = versiculosAlerta[versiculoAlertaActual];
+    document.getElementById('alerta-versiculo-texto').textContent = '"' + v.texto + '"';
+    document.getElementById('alerta-versiculo-ref').textContent = '— ' + v.ref;
+  }
+
+  function proximoVersiculoAlerta() {
+    versiculoAlertaActual = (versiculoAlertaActual + 1) % versiculosAlerta.length;
+    actualizarVersiculoAlerta();
+  }
+
+  function alertaVoltar() {
+    document.getElementById('alerta-principal').style.display = 'none';
+    document.getElementById('alerta-confirmacao').style.display = 'none';
+    document.getElementById('alerta-vitoria').style.display = 'block';
+  }
+
+  function alertaConfirmar() {
+    document.getElementById('alerta-principal').style.display = 'none';
+    document.getElementById('alerta-confirmacao').style.display = 'block';
+  }
+
+  function alertaFechar() {
+    document.getElementById('alerta-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'flex';
+  }
+
+
+  function gerarReferencia() {
+    if (!sessao) return;
+    const id = 'MZ' + Math.floor(Math.random() * 900000 + 100000);
+    document.getElementById('ref-mpesa').textContent = id;
+    document.getElementById('ref-emola').textContent = id;
+  }
+
+  function confirmarPagamento() {
+    const codigo = document.getElementById('codigo-pagamento').value.trim().toUpperCase();
+    const msg = document.getElementById('msg-pagamento');
+
+    if (!codigo || codigo.length < 6) {
+      msg.style.display = 'block';
+      msg.style.color = 'var(--vermelho)';
+      msg.textContent = '⚠️ Insira o código de confirmação válido';
+      return;
+    }
+
+    // Activar plano PRO
+    sessao.plano = 'pro';
+    sessao.codigoPagamento = codigo;
+    localStorage.setItem('escudomz_sessao', JSON.stringify(sessao));
+
+    // Actualizar UI
+    document.getElementById('plano-nome-display').textContent = '⭐ PRO';
+    document.getElementById('plano-desc-display').textContent = 'Análises ilimitadas · 100 MT/mês';
+    document.getElementById('secao-upgrade').style.display = 'none';
+    document.getElementById('secao-pro').style.display = 'block';
+
+    msg.style.display = 'none';
+    alert('🎉 Plano PRO activado! Obrigado pelo seu pagamento!');
+  }
+
+  function verificarPlano() {
+    if (sessao && sessao.plano === 'pro') {
+      document.getElementById('plano-nome-display').textContent = '⭐ PRO';
+      document.getElementById('plano-desc-display').textContent = 'Análises ilimitadas · 100 MT/mês';
+      document.getElementById('secao-upgrade').style.display = 'none';
+      document.getElementById('secao-pro').style.display = 'block';
+    }
+    gerarReferencia();
+  }
+
+
+    document.getElementById('stat-analisadas').textContent = stats.analisadas;
+    document.getElementById('stat-bloqueadas').textContent = stats.bloqueadas;
+    document.getElementById('stat-dias').textContent = stats.dias;
+  }
+</script>
+</body>
+</html>
